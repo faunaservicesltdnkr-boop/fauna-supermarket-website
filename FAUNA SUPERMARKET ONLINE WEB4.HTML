@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fauna Mini Supermarket — Mobile Store</title>
+  <meta name="description" content="Fauna Mini Supermarket — fast, mobile-first grocery ordering for Nakuru. Order via WhatsApp or M-PESA." />
+  <!-- Simple store structured data -->
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"Store",
+    "name":"Fauna Mini Supermarket",
+    "url":"https://your-domain-or-github.io",
+    "address":{"@type":"PostalAddress","addressLocality":"Nakuru","addressCountry":"KE"}
+  }
+  </script>
+
+  <!-- ============================
+       INLINE MOBILE-FIRST STYLES
+       (keep inside single HTML per your request)
+       ============================ -->
+  <style>
+  html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden; /* stop horizontal scrolling */
+  font-family: 'Inter', Arial, sans-serif;
+  background: #f9f9f9;
+}
+/* Make all sections fit screen width */
+.app, header, main, footer, section, nav, aside {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ======= RESPONSIVE MOBILE STYLES ======= */
+header.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #2b7a78;
+  color: white;
+  font-size: 15px;
+}
+
+.brand-title .name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Buttons & inputs */
+button, input {
+  font-size: 15px;
+  border-radius: 8px;
+  outline: none;
+}
+
+/* Product grid – make 2 per row on small screens */
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* Each product card */
+.product {
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* Ensure images resize well */
+.product img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Text adjustments */
+h4, h3, p, small {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Hide unnecessary large desktop UI on mobile */
+@media (max-width: 768px) {
+  .sidebar, .promo-dot {
+    display: none !important;
+  }
+  .brand-title small.tag {
+    display: none;
+  }
+}
+
+/* For very small phones (≤400px wide) */
+@media (max-width: 400px) {
+  header.app-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .products {
+    grid-template-columns: 1fr; /* 1 item per row */
+  }
+}
+
+    /* ==========================================================================
+   Fauna Mini Supermarket — Complete CSS stylesheet
+   - Mobile-first, responsive, accessible
+   - Drop into /assets/css/styles.css or inline in a <style> tag
+   - Designed to match the provided HTML structure and classes:
+     header, .container, .grid, .products, .card, .price, .muted, .cart, .cart-items, textarea, footer
+   ========================================================================== */
+
+/* ---------------------------
+   0. Theme variables (editable)
+   --------------------------- */
+:root{
+  /* Brand */
+  --brand-orange: #ff7a1a;        /* header background */
+  --brand-red: #d91b1b;           /* supermarket name & strong accents (user prefers red) */
+  --brand-white: #ffffff;
+  --brand-black: #0b0b0b;
+  --muted: #6b7280;
+  --surface: #fafafa;
+  --card-bg: #ffffff;
+
+  /* UI */
+  --shadow-1: 0 6px 18px rgba(11,11,11,0.06);
+  --shadow-2: 0 12px 30px rgba(11,11,11,0.08);
+
+  /* Spacing & radii */
+  --gap-xxs: 6px;
+  --gap-xs: 10px;
+  --gap-sm: 14px;
+  --gap-md: 20px;
+  --gap-lg: 32px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+
+  /* Typography */
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --base-size: 16px;
+  --leading: 1.45;
+
+  /* Breakpoints (mobile-first) */
+  --bp-sm: 640px;   /* small / landscape phones */
+  --bp-md: 900px;   /* tablets + small laptops */
+  --bp-lg: 1200px;  /* larger screens */
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ---------------------------
+   1. Global reset & base
+   --------------------------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html{
+  font-family: var(--font-sans);
+  font-size: var(--base-size);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--surface);
+  color: var(--brand-black);
+  line-height: var(--leading);
+}
+
+body{
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Utility classes (small, focused set) */
+.hidden { display: none !important; }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.u-center { text-align: center; }
+
+/* Links & buttons baseline */
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; border: none; background: none; cursor: pointer; }
+
+/* ---------------------------
+   2. Container & layout
+   --------------------------- */
+.container{
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  box-sizing: border-box;
+}
+
+/* Grid used in the demo: main + aside on larger screens */
+.grid{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap-lg);
+  margin-top: var(--gap-md);
+  align-items: start;
+}
+
+/* desktop/tablet layout */
+@media (min-width: var(--bp-md)){
+  .grid { grid-template-columns: 1fr 340px; }
+}
+
+/* Re-usable card */
+.card{
+  background: var(--card-bg);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-1);
+  padding: var(--gap-sm);
+  border: 1px solid rgba(11,11,11,0.04);
+}
+
+/* ---------------------------
+   3. Header / Brand
+   --------------------------- */
+header{
+  background: linear-gradient(90deg, var(--brand-orange) 0%, color-mix(in srgb, var(--brand-orange) 75%, #ffb27a 25%));
+  color: var(--brand-white);
+  padding: 18px 0;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+/* header inner layout */
+header .container {
+  display: flex;
+  gap: var(--gap-sm);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Brand area (left) */
+.brand {
+  display: flex;
+  gap: var(--gap-sm);
+  align-items: center;
+}
+
+/* Brand logo placeholder / image */
+.brand .logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--brand-white);
+  box-shadow: inset 0 -2px 6px rgba(0,0,0,0.06);
+  flex-shrink: 0;
+}
+
+/* Supermarket name: red per user's preference */
+.brand .title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--brand-red);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+/* tagline */
+.brand .tagline {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.95);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+/* header actions (right) e.g., search, cart */
+.header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Search input (compact) */
+.header-search {
+  position: relative;
+  width: 180px;
+}
+.header-search input[type="search"]{
+  width: 100%;
+  padding: 8px 36px 8px 12px;
+  border-radius: 999px;
+  border: none;
+  outline: none;
+  background: rgba(255,255,255,0.12);
+  color: var(--brand-white);
+  font-size: 0.95rem;
+}
+.header-search input::placeholder { color: rgba(255,255,255,0.8); }
+.header-search .icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.95;
+}
+
+/* Cart button (simple) */
+.cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.12);
+  color: var(--brand-white);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: none;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.cart-btn .count {
+  background: var(--brand-red);
+  color: var(--brand-white);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+/* Hover/focus */
+.cart-btn:hover, .cart-btn:focus { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+
+/* Responsive: collapse search on very small screens */
+@media (max-width: 420px){
+  .header-search { display: none; }
+}
+
+/* ---------------------------
+   4. Product listing
+   --------------------------- */
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gap-sm);
+}
+
+/* auto columns for slightly bigger screens */
+@media (min-width: 480px){
+  .products { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: var(--bp-md)){
+  .products { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: var(--bp-lg)){
+  .products { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Product card styling (match the demo .card) */
+.product-card,
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-1);
+  padding: var(--gap-sm);
+  border: 1px solid rgba(11,11,11,0.04);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+}
+
+/* Image: responsive, rounded */
+.product-card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+  transition: transform .18s ease;
+}
+.product-card:hover img { transform: scale(1.03); }
+
+/* Product title & meta */
+.product-card h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--brand-black);
+}
+.product-card .sku {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Price */
+.price{
+  margin-top: 4px;
+  font-weight: 800;
+  color: var(--brand-black);
+  font-size: 1.02rem;
+}
+
+/* Stock */
+.product-card .stock {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* controls row: quantity + add button */
+.product-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto; /* push to bottom of card */
+}
+
+/* number input */
+.product-controls input[type="number"]{
+  width: 76px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(11,11,11,0.08);
+  font-size: 0.95rem;
+  background: #fff;
+  text-align: center;
+}
+
+/* add button (primary) */
+.btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--brand-orange), color-mix(in srgb, var(--brand-orange) 80%, #ff9f63 20%));
+  color: var(--brand-white);
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 6px 18px rgba(255,122,26,0.12);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* secondary button (outline) */
+.btn--muted {
+  background: transparent;
+  border: 1px solid rgba(11,11,11,0.06);
+  color: var(--brand-black);
+  font-weight: 600;
+}
+
+/* button hover/focus */
+.btn:hover, .btn:focus { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.btn:active { transform: translateY(0); }
+
+/* small utility text */
+.muted { color: var(--muted); font-size: 0.92rem; }
+
+/* ---------------------------
+   5. Cart (aside)
+   --------------------------- */
+.cart {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* cart header row */
+.cart > h3, .cart h3 { margin: 0; font-size: 1.05rem; color: var(--brand-black); }
+
+/* cart items list */
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow: auto;
+  padding-right: 6px;
+}
+
+/* each cart row */
+.cart-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(11,11,11,0.01), transparent);
+}
+
+/* cart row title and small meta */
+.cart-row .meta { font-size: 0.92rem; color: var(--muted); }
+
+/* remove button */
+.cart-row .remove {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(220,20,20,0.06);
+  color: var(--danger, #b91c1c);
+  border: 1px solid rgba(220,20,20,0.08);
+  font-weight: 700;
+}
+
+/* total row */
+.cart .total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(11,11,11,0.04);
+}
+
+/* notes textarea */
+.cart textarea, textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(11,11,11,0.06);
+  resize: vertical;
+  font-size: 0.95rem;
+}
+
+/* cart action buttons group */
+.cart .actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* WhatsApp order button (green-like) */
+.btn-whatsapp {
+  background: linear-gradient(180deg, #25D366, #1DA851);
+  color: white;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 18px rgba(37,211,102,0.12);
+}
+
+/* M-PESA / pay button (yellow/orange) */
+.btn-mpesa {
+  background: linear-gradient(180deg, #FFD24A, #FFB800);
+  color: #111;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* small muted text blocks in cart */
+.cart small { color: var(--muted); }
+
+/* ---------------------------
+   6. Footer
+   --------------------------- */
+footer{
+  margin-top: auto;
+  padding: 18px 0;
+  border-top: 1px solid rgba(11,11,11,0.04);
+  background: transparent;
+  color: var(--muted);
+}
+footer .container { display:flex; justify-content:center; align-items:center; }
+
+/* ---------------------------
+   7. Forms, inputs & accessibility
+   --------------------------- */
+input, select, textarea, button {
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+/* focus states for accessibility */
+:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-orange) 12%, transparent);
+  border-radius: 6px;
+}
+
+/* Disabled state */
+[disabled], .disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------------------------
+   8. Small components & helpers
+   --------------------------- */
+/* badge for "stock low" or similar */
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(217,27,27,0.08);
+  color: var(--brand-red);
+  border: 1px solid rgba(217,27,27,0.06);
+}
+
+/* tiny spinner for loading states */
+.spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid rgba(11,11,11,0.08);
+  border-top-color: var(--brand-orange);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* small responsive helpers */
+.row { display:flex; gap:12px; align-items:center; }
+.col { display:flex; flex-direction:column; gap:8px; }
+
+/* subtle card hover elevate */
+.card:hover { transform: translateY(-6px); transition: transform .14s ease; box-shadow: var(--shadow-2); }
+
+/* ---------------------------
+   9. Responsive tweaks
+   --------------------------- */
+@media (max-width: 700px){
+  .products { grid-template-columns: repeat(2, 1fr); }
+  .header .container { flex-wrap: wrap; gap: 10px; }
+  .brand { width: 100%; }
+  .header-actions { margin-left: auto; }
+  .cart { position: static; width: 100%; }
+}
+
+@media (max-width: 300px){
+  .products { grid-template-columns: 1fr 1fr; }
+  .product-card img { height: 120px; }
+  .container { padding-inline: 12px; }
+  .brand .title { font-size: 1rem; }
+  .header-search { display: none; }
+  .grid { gap: var(--gap-md); }
+}
+
+/* ---------------------------
+   10. Print friendly
+   --------------------------- */
+@media print {
+  header, footer, .btn, .cart .actions, .header-search { display: none !important; }
+  .container { max-width: 100%; padding: 0; }
+  .product-card img { max-height: 100px; object-fit: contain; }
+}
+
+/* ---------------------------
+   11. Override inline styles in provided HTML (important)
+   --------------------------- */
+/* In the demo HTML some elements contain inline style attributes.
+   Provide stronger selectors to unify visuals. */
+header h1, header .brand .title, .brand h1 {
+  margin: 0;
+  line-height: 1;
+}
+
+/* Replace any inline color with our brand red for the shop name */
+header h1,
+.brand-title,
+.brand .title,
+header .container h1 {
+  color: var(--brand-red) !important;
+}
+
+/* Make the "card" class consistent even if used multiple times */
+.card, .product-card { background: var(--card-bg); }
+
+/* Buttons inside the HTML that used default style—style them */
+button, .btn, .add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+/* specifically style the inline 'Order via WhatsApp' and 'I already paid (M-PESA)' buttons */
+#whatsapp-order { background: linear-gradient(180deg,#25D366,#1DA851); color: white; border-radius: 10px; padding: 10px 12px; }
+#mpesa-pay { background: linear-gradient(180deg,#FFD24A,#FFB800); color: #111; border-radius: 10px; padding: 10px 12px; }
+
+/* Ensure images inside the products area don't overflow due to inline width constraints */
+#products img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; }
+
+/* Ensure cart area uses provided .card style */
+aside.cart.card { padding: 14px; }
+
+/* ---------------------------
+   12. Notes & developer hints
+   --------------------------- */
+/*
+ - Colors: change --brand-orange and --brand-red at top to tweak theme.
+ - Accessibility: all actionable elements have visible focus outlines (via :focus styling).
+ - For production: move this file to /assets/css/styles.css and remove inline demo styles in HTML.
+ - If you add a modal or drawer for the cart, reuse .card and .overlay patterns:
+     .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); }
+ - For animation reduction: users with prefers-reduced-motion will not see animations (handled above).
+ - To integrate with dynamic JS (product grid, cart): class hooks present are:
+     .product-card, .add-btn, .cart-items, .cart-row, #cart-total, #cart-count
+*/
+
+    :root{
+      --brand-orange:#ff7a1a;
+      --brand-red:#d91b1b;
+      --white:#ffffff;
+      --muted:#6b7280;
+      --bg:#fafafa;
+      --card:#ffffff;
+      --radius:12px;
+      --gap:12px;
+      --max-width:980px;
+      --text:#111;
+      --shadow:0 8px 24px rgba(11,11,11,0.07);
+      --ui-size:44px;
+    }
+    /* Mobile-first base */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    /* App container centered on large screens */
+    .app{max-width:var(--max-width);margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+    /* Header — compact mobile friendly */
+    header.app-header{
+      position:sticky;top:0;z-index:50;
+      background:linear-gradient(90deg,var(--brand-orange), #ff9b4a);
+      padding:10px 14px;
+      box-shadow:var(--shadow);
+      display:flex;align-items:center;gap:10px;
+    }
+    .brand {
+      display:flex;gap:10px;align-items:center;flex:1;
+    }
+    .logo {
+      width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,0.18),rgba(255,255,255,0.06));
+      display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:800;font-size:18px;
+      box-shadow:inset 0 -2px 6px rgba(0,0,0,0.06);
+      flex-shrink:0;
+    }
+    .brand-title{display:flex;flex-direction:column;line-height:1}
+    .brand-title .name{color:var(--brand-red);font-weight:800;font-size:15px;margin:0}
+    .brand-title .tag{color:rgba(255,255,255,0.95);font-size:12px;margin-top:2px}
+
+    /* header actions */
+    .header-actions{display:flex;gap:8px;align-items:center}
+    .icon-btn{width:var(--ui-size);height:var(--ui-size);border-radius:10px;background:rgba(255,255,255,0.12);display:inline-flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;border:none}
+    .search-wrap{flex:1;margin-left:8px;display:flex}
+    .search {flex:1;border-radius:999px;padding:8px 12px;border:none;background:rgba(255,255,255,0.12);color:var(--white);font-size:14px}
+    .search::placeholder{color:rgba(255,255,255,0.9)}
+
+    /* Main content */
+    main{padding:14px;display:flex;flex-direction:column;gap:16px}
+
+    /* Promotional carousel (lightweight, autoplay-free) */
+    .promo {
+      background:linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.2));
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      position:relative;
+    }
+    .promo-list{display:flex;gap:8px;overflow:auto;padding:10px;scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch}
+    .promo-item{min-width:82%;flex:0 0 82%;height:120px;border-radius:10px;display:flex;align-items:center;justify-content:flex-start;padding:12px;color:#fff;scroll-snap-align:center;gap:12px}
+    .promo-item img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex-shrink:0}
+    .promo-copy h3{margin:0;font-size:16px;font-weight:800}
+    .promo-copy p{margin:4px 0 0 0;font-size:13px;color:rgba(255,255,255,0.95)}
+    .promo-dot {position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+    .promo-dot button{width:8px;height:8px;border-radius:999px;border:none;background:rgba(255,255,255,0.35)}
+
+    /* category strip */
+    .categories{display:flex;gap:8px;overflow:auto;padding:4px 2px}
+    .cat{min-width:88px;padding:8px 10px;border-radius:10px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,0.04);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px}
+    .cat img{width:40px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0}
+
+    /* product grid — optimized for mobile */
+    .products{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .product{
+      background:var(--card);border-radius:12px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,0.04);display:flex;flex-direction:column;gap:8px;
+    }
+    .product .img{width:100%;height:120px;overflow:hidden;border-radius:10px}
+    .product img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(0.98)}
+    .pmeta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .pmeta h4{font-size:14px;margin:0;font-weight:700}
+    .price{font-weight:800;color:var(--text);font-size:14px}
+    .stock{font-size:12px;color:var(--muted)}
+
+    /* product controls */
+    .controls{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .qty{display:flex;align-items:center;background:#f4f4f4;border-radius:8px;overflow:hidden}
+    .qty button{width:36px;height:36px;border:none;background:transparent;font-weight:800}
+    .qty input{width:48px;text-align:center;border:none;background:transparent;font-size:14px;padding:6px 4px}
+    .add{flex:1;background:linear-gradient(180deg,var(--brand-orange),#ff9b4a);color:white;padding:8px;border-radius:8px;border:none;font-weight:800}
+
+    /* bottom sticky cart bar (mobile-first) */
+    .cart-bar{
+      position:fixed;left:12px;right:12px;bottom:12px;background:linear-gradient(180deg,#fff,#fff);border-radius:14px;padding:10px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;z-index:60}
+    .cart-summary{display:flex;flex-direction:column}
+    .cart-summary .amount{font-weight:800}
+    .cart-actions button{padding:10px 12px;border-radius:10px;border:none;font-weight:800}
+
+    .btn-whatsapp{background:#25D366;color:white}
+    .btn-cart{background:var(--brand-orange);color:white}
+
+    /* off-canvas filters & sidebar */
+    .offcanvas{position:fixed;inset:0;display:none;z-index:80}
+    .overlay{position:absolute;inset:0;background:rgba(0,0,0,0.35)}
+    .panel{position:absolute;right:0;top:0;bottom:0;width:min(360px,92%);background:var(--card);box-shadow:var(--shadow);padding:16px;overflow:auto}
+    .panel h3{margin:0 0 8px 0}
+    .panel .close{position:absolute;left:10px;top:10px;border:none;background:transparent;font-weight:800}
+
+    /* micro interactions */
+    .chip{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid rgba(11,11,11,0.04);font-weight:700}
+
+    /* small screens tweaks */
+    @media (max-width:420px){
+      .products{grid-template-columns:repeat(2,1fr)}
+      .brand-title .name{font-size:14px}
+      .promo-item{min-width:88%}
+      .promo-item img{width:84px;height:84px}
+      .cart-bar{left:10px;right:10px}
+    }
+
+    /* larger phones / small tablets */
+    @media (min-width:720px){
+      main{padding:20px}
+      .products{grid-template-columns:repeat(3,1fr)}
+      .promo-list{padding:12px}
+    }
+
+    /* accessibility focus */
+    :focus{outline:3px solid color-mix(in srgb, var(--brand-orange) 18%, transparent);outline-offset:2px;border-radius:8px}
+
+    /* minimise heavy visuals for performance */
+    img{will-change:transform;backface-visibility:hidden}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- HEADER -->
+    <header class="app-header" role="banner">
+      <div class="brand" aria-hidden="false">
+        <div class="logo" aria-hidden="true">FS</div>
+        <div class="brand-title">
+          <span class="name">Fauna Mini Supermarket</span>
+          <small class="tag">Fast mobile orders — Nakuru</small>
+        </div>
+      </div>
+
+      <div class="header-actions" aria-hidden="false">
+        <div class="search-wrap" style="display:none"> <!-- hidden to simplify header on small screens; search is available in panel -->
+          <input class="search" type="search" placeholder="Search groceries…" aria-label="Search products" />
+        </div>
+
+        <!-- Cart icon opens cart drawer -->
+        <button id="open-cart" class="icon-btn" aria-label="Open cart" title="Cart">
+          🛒<span id="cart-count" style="margin-left:6px;font-weight:800;background:var(--brand-red);color:var(--white);padding:2px 8px;border-radius:999px;font-size:12px">0</span>
+        </button>
+
+        <!-- Filter / categories drawer -->
+        <button id="open-filter" class="icon-btn" aria-label="Open categories" title="Categories">☰</button>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main role="main" aria-live="polite">
+      <!-- PROMOTIONS / BANNERS (lightweight images)
+           - fast-loading images use placeholder images (replace with optimized images in production)
+           - images use width x height small sizes and lazy loading
+      -->
+      <section class="promo" aria-label="Promotions">
+        <div class="promo-list" id="promoList">
+          <article class="promo-item" style="background:linear-gradient(90deg,#ff6b2a,#ff9b4a)">
+            <img loading="lazy" alt="Unga discount" src="https://via.placeholder.com/160x160/ffffff/444?text=Unga+2kg" width="96" height="96" />
+            <div class="promo-copy">
+              <h3>Unga 2kg — KES 240</h3>
+              <p>Special offer — Save 4% today. Limited stock.</p>
+            </div>
+          </article>
+
+          <article class="promo-item" style="background:linear-gradient(90deg,#2d9cdb,#0b74de)">
+            <img loading="lazy" alt="Sugar promo" src="https://via.placeholder.com/160x160/ffffff/444?text=Sugar" width="96" height="96" />
+            <div class="promo-copy">
+              <h3>White Sugar 1kg — KES 150</h3>
+              <p>Bundle price for the week — buy 2 and save.</p>
+            </div>
+          </article>
+
+          <article class="promo-item" style="background:linear-gradient(90deg,#28c76f,#22c55e)">
+            <img loading="lazy" alt="Cooking oil" src="https://via.placeholder.com/160x160/ffffff/444?text=Oil" width="96" height="96" />
+            <div class="promo-copy">
+              <h3>Cooking Oil 750ml — KES 210</h3>
+              <p>Low price for loyal customers. Pickup or delivery.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- progress dots: purely decorative -->
+        <div class="promo-dot" aria-hidden="true">
+          <button></button><button></button><button></button>
+        </div>
+      </section>
+
+      <!-- CATEGORIES SCROLLER -->
+      <nav class="categories" aria-label="Product categories">
+        <button class="cat" data-cat="all" aria-pressed="true"><img loading="lazy" alt="" src="https://via.placeholder.com/80x80?text=All">All</button>
+        <button class="cat" data-cat="dry"><img loading="lazy" alt="" src="https://via.placeholder.com/80x80?text=Unga">Unga & Staples</button>
+        <button class="cat" data-cat="sugar"><img loading="lazy" alt="" src="https://via.placeholder.com/80x80?text=Sugar">Sugar</button>
+        <button class="cat" data-cat="oil"><img loading="lazy" alt="" src="https://via.placeholder.com/80x80?text=Oil">Cooking Oil</button>
+        <button class="cat" data-cat="dairy"><img loading="lazy" alt="" src="https://via.placeholder.com/80x80?text=Milk">Dairy</button>
+        <button class="cat" data-cat="beverages"><img loading="lazy" alt="" src="https://via.placeholder.com/80x80?text=Drinks">Beverages</button>
+      </nav>
+
+      <!-- PRODUCT GRID -->
+      <section aria-label="Products">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <h2 style="margin:0;font-size:16px">Products</h2>
+          <small style="color:var(--muted)">Tap a product to add</small>
+        </div>
+
+        <div id="products" class="products" aria-live="polite">
+          <!-- Product cards injected by JS for speed and maintainability; fallback below -->
+          <!-- Fallback sample product (keeps layout stable if JS disabled) -->
+          <article class="product" data-id="p001" data-cat="dry">
+            <div class="img"><img loading="lazy" alt="Unga 2kg" src="https://via.placeholder.com/400x400?text=Unga+2kg" width="400" height="400"></div>
+            <div class="pmeta">
+              <h4>Unga (2kg)</h4>
+              <div class="price">KES 250</div>
+            </div>
+            <div class="stock">Stock: 20</div>
+            <div class="controls">
+              <div class="qty" role="group" aria-label="Quantity control">
+                <button class="qty-decrease" aria-label="Decrease">−</button>
+                <input class="qty-input" type="number" min="1" value="1" aria-label="Quantity">
+                <button class="qty-increase" aria-label="Increase">+</button>
+              </div>
+              <button class="add" data-id="p001" aria-label="Add Unga to cart">Add</button>
+            </div>
+          </article>
+
+          <!-- more products are injected by JS -->
+        </div>
+      </section>
+
+   <!-- INFO / HELP BLOCK -->
+      <section aria-label="How to order" style="background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.04)">
+        <h3 style="margin:0 0 6px 0;font-size:15px">How ordering works</h3>
+        <ol style="margin:0 0 0 18px;padding:0;color:var(--muted);font-size:13px">
+          <li>Choose items and tap <strong>Add</strong>.</li>
+          <li>Open the cart and send your order via WhatsApp or pay with M-PESA.</li>
+          <li>We confirm & deliver within the area (charges apply) or prepare for pickup.</li>
+        </ol>
+      </section>
+
+      <div style="height:72px"></div> <!-- give space for sticky cart -->
+    </main>
+
+    <!-- STICKY CART BAR (mobile) -->
+    <div class="cart-bar" role="region" aria-label="Cart summary" id="cartBar" hidden>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div style="width:48px;height:48px;border-radius:10px;background:linear-gradient(180deg,var(--brand-orange),#ff9b4a);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">🛒</div>
+        <div class="cart-summary">
+          <div id="cartItemsText" style="font-size:13px;color:var(--muted)">0 items</div>
+          <div class="amount" id="cartTotal">KES 0</div>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px" class="cart-actions">
+        <button id="openCartDrawer" class="cart-actions-btn btn-cart">View</button>
+        <button id="quickWhatsApp" class="cart-actions-btn btn-whatsapp">WhatsApp</button>
+      </div>
+    </div>
+
+    <!-- OFF-CANVAS CART / FILTERS DRAWER (reused) -->
+    <div id="offcanvas" class="offcanvas" aria-hidden="true">
+      <div class="overlay" id="offOverlay" tabindex="-1"></div>
+      <aside class="panel" role="dialog" aria-modal="true" aria-label="Cart and filters panel">
+        <button id="closePanel" class="close" aria-label="Close panel">✕</button>
+
+        <!-- Tab toggles -->
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button id="tabCart" class="chip" aria-pressed="true">Cart</button>
+          <button id="tabFilter" class="chip" aria-pressed="false">Categories & Filters</button>
+        </div>
+
+        <!-- CART CONTENT -->
+        <div id="panelCart">
+          <h3 style="margin-top:6px">Your Cart</h3>
+          <div id="panelCartItems" style="display:flex;flex-direction:column;gap:10px;margin-top:8px"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+            <strong>Total</strong>
+            <strong id="panelTotal">KES 0</strong>
+          </div>
+
+          <label style="display:block;margin-top:12px;font-size:13px;color:var(--muted)">Delivery / Pickup details</label>
+          <textarea id="panelNotes" placeholder="E.g. Delivery to Pipeline, near Fauna — Contact: 07..." style="width:100%;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);margin-top:6px"></textarea>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button id="panelWhatsApp" class="btn-whatsapp" style="flex:1">Order via WhatsApp</button>
+            <button id="panelMpesa" class="btn-mpesa" style="flex:1">I paid (M-PESA)</button>
+          </div>
+
+          <div style="margin-top:12px;font-size:13px;color:var(--muted)">
+            <div><strong>Paybill:</strong> 123456 — Use phone or order id as account</div>
+            <div style="margin-top:6px">Or: Cash on pickup</div>
+          </div>
+        </div>
+
+        <!-- FILTERS / CATEGORIES -->
+        <div id="panelFilter" hidden>
+          <h3 style="margin-top:6px">Categories</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <label><input type="radio" name="filter" value="all" checked> All</label>
+            <label><input type="radio" name="filter" value="dry"> Unga & Staples</label>
+            <label><input type="radio" name="filter" value="sugar"> Sugar</label>
+            <label><input type="radio" name="filter" value="oil"> Cooking Oil</label>
+            <label><input type="radio" name="filter" value="dairy"> Dairy</label>
+            <label><input type="radio" name="filter" value="beverages"> Beverages</label>
+          </div>
+
+          <h3 style="margin-top:12px">Sort & Quick actions</h3>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="chip" id="sortPriceLow">Price: Low → High</button>
+            <button class="chip" id="sortPriceHigh">Price: High → Low</button>
+            <button class="chip" id="clearCart">Clear Cart</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="padding:18px;text-align:center;color:var(--muted);font-size:13px">
+      © Fauna Mini Supermarket — Mobile demo • Built for GitHub Pages
+    </footer>
+  </div>
+
+  <!-- ============================
+       INLINE JAVASCRIPT (client-side only)
+       - Responsible for product rendering, cart, toggles, and WhatsApp/M-PESA flows
+       - Keeps images lazy and minimal to keep mobile speedy
+       ============================ -->
+  <script>
+ 
+  /* ==========================================================================
+   FAUNA SUPERMARKET - MOBILE-FIRST E-COMMERCE SCRIPT
+   Author: Fauna Services Ltd
+   Version: 1.0.0
+   Description: Complete front-end interactivity for mobile e-commerce website
+   ========================================================================== */
+
+/* ================================
+   1. GLOBAL STATE & UTILITIES
+   ================================ */
+const App = {
+  cart: JSON.parse(localStorage.getItem("fauna_cart")) || [],
+  products: [],
+  categories: new Set(),
+  bannerIndex: 0,
+  ui: {},
+  init() {
+    this.cacheDOM();
+    this.loadProducts();
+    this.bindEvents();
+    this.renderCart();
+    this.initBanners();
+  },
+
+  cacheDOM() {
+    this.ui = {
+      sidebar: document.querySelector(".sidebar"),
+      sidebarToggle: document.querySelector(".sidebar-toggle"),
+      productGrid: document.querySelector(".product-grid"),
+      cartDrawer: document.querySelector(".cart-drawer"),
+      cartToggle: document.querySelector(".cart-toggle"),
+      cartCount: document.querySelector(".cart-count"),
+      cartItems: document.querySelector(".cart-items"),
+      cartTotal: document.querySelector(".cart-total"),
+      searchInput: document.querySelector(".search-input"),
+      bannerImages: document.querySelectorAll(".banner-slide"),
+      bannerDots: document.querySelector(".banner-dots"),
+      loader: document.querySelector(".loader")
+    };
+  },
+
+  /* ================================
+     2. EVENT BINDINGS
+     ================================ */
+  bindEvents() {
+    // Sidebar toggle (mobile)
+    this.ui.sidebarToggle?.addEventListener("click", () => {
+      this.ui.sidebar.classList.toggle("open");
+      document.body.classList.toggle("no-scroll");
+    });
+
+    // Cart toggle
+    this.ui.cartToggle?.addEventListener("click", () => {
+      this.ui.cartDrawer.classList.toggle("open");
+      document.body.classList.toggle("no-scroll");
+    });
+
+    // Search input (filter)
+    this.ui.searchInput?.addEventListener("input", (e) => {
+      const term = e.target.value.toLowerCase();
+      const filtered = this.products.filter(p =>
+        p.name.toLowerCase().includes(term)
+      );
+      this.renderProducts(filtered);
+    });
+
+    // Handle swipe gestures for mobile
+    this.handleSwipe();
+
+    // Lazy load images on scroll
+    document.addEventListener("scroll", this.lazyLoadImages);
+  },
+
+  /* ================================
+     3. PRODUCT LOADING & DISPLAY
+     ================================ */
+  async loadProducts() {
+    try {
+      const res = await fetch("assets/data/products.json");
+      this.products = await res.json();
+      this.products.forEach(p => this.categories.add(p.category));
+      this.renderProducts(this.products);
+      this.renderCategories();
+      this.ui.loader?.classList.add("hidden");
+    } catch (err) {
+      console.error("Error loading products:", err);
+    }
+  },
+
+  renderProducts(list) {
+    if (!this.ui.productGrid) return;
+    this.ui.productGrid.innerHTML = "";
+
+    list.forEach(product => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.innerHTML = `
+        <img data-src="${product.image}" alt="${product.name}" class="lazy">
+        <div class="info">
+          <h3>${product.name}</h3>
+          <p class="price">Ksh ${product.price.toLocaleString()}</p>
+          <button class="add-btn" data-id="${product.id}">Add to Cart</button>
+        </div>
+      `;
+      this.ui.productGrid.appendChild(card);
+    });
+
+    // Add to cart button listener
+    document.querySelectorAll(".add-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const id = parseInt(e.target.dataset.id);
+        this.addToCart(id);
+      });
+    });
+
+    // Initialize lazy load for new images
+    this.lazyLoadImages();
+  },
+
+
+  renderCategories() {
+    const sidebarList = document.querySelector(".category-list");
+    if (!sidebarList) return;
+    sidebarList.innerHTML = `<li data-cat="all" class="active">All</li>`;
+    this.categories.forEach(cat => {
+      const li = document.createElement("li");
+      li.textContent = cat;
+      li.dataset.cat = cat;
+      sidebarList.appendChild(li);
+    });
+
+    sidebarList.querySelectorAll("li").forEach(li => {
+      li.addEventListener("click", () => {
+        sidebarList.querySelectorAll("li").forEach(el => el.classList.remove("active"));
+        li.classList.add("active");
+        const cat = li.dataset.cat;
+        const filtered = cat === "all" ? this.products : this.products.filter(p => p.category === cat);
+        this.renderProducts(filtered);
+        this.ui.sidebar.classList.remove("open");
+        document.body.classList.remove("no-scroll");
+      });
+    });
+  },
+
+  /* ================================
+     4. CART FUNCTIONS
+     ================================ */
+  addToCart(id) {
+    const product = this.products.find(p => p.id === id);
+    const existing = this.cart.find(item => item.id === id);
+    if (existing) existing.qty += 1;
+    else this.cart.push({ ...product, qty: 1 });
+    this.saveCart();
+    this.renderCart();
+    this.showToast(`${product.name} added to cart`);
+  },
+
+  removeFromCart(id) {
+    this.cart = this.cart.filter(item => item.id !== id);
+    this.saveCart();
+    this.renderCart();
+  },
+
+  updateQty(id, delta) {
+    const item = this.cart.find(i => i.id === id);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) this.removeFromCart(id);
+    else this.saveCart();
+    this.renderCart();
+  },
+
+  saveCart() {
+    localStorage.setItem("fauna_cart", JSON.stringify(this.cart));
+  },
+
+  renderCart() {
+    if (!this.ui.cartItems) return;
+    this.ui.cartItems.innerHTML = "";
+    if (this.cart.length === 0) {
+      this.ui.cartItems.innerHTML = `<p class="empty">Your cart is empty.</p>`;
+      this.ui.cartCount.textContent = "0";
+      this.ui.cartTotal.textContent = "Ksh 0";
+      return;
+    }
+
+    let total = 0;
+    this.cart.forEach(item => {
+      total += item.price * item.qty;
+      const div = document.createElement("div");
+      div.className = "cart-item";
+      div.innerHTML = `
+        <img src="${item.image}" alt="${item.name}">
+        <div>
+          <h4>${item.name}</h4>
+          <p>Ksh ${(item.price * item.qty).toLocaleString()}</p>
+          <div class="qty">
+            <button class="minus" data-id="${item.id}">-</button>
+            <span>${item.qty}</span>
+            <button class="plus" data-id="${item.id}">+</button>
+          </div>
+        </div>
+      `;
+      this.ui.cartItems.appendChild(div);
+    });
+
+    this.ui.cartCount.textContent = this.cart.length;
+    this.ui.cartTotal.textContent = `Ksh ${total.toLocaleString()}`;
+
+    document.querySelectorAll(".plus").forEach(btn =>
+      btn.addEventListener("click", e => this.updateQty(parseInt(e.target.dataset.id), +1))
+    );
+    document.querySelectorAll(".minus").forEach(btn =>
+      btn.addEventListener("click", e => this.updateQty(parseInt(e.target.dataset.id), -1))
+    );
+  },
+
+  /* ================================
+     5. BANNER SLIDER
+     ================================ */
+  initBanners() {
+    if (this.ui.bannerImages.length === 0) return;
+    this.ui.bannerImages[0].classList.add("active");
+    setInterval(() => this.nextBanner(), 5000);
+  },
+
+  nextBanner() {
+    this.ui.bannerImages[this.bannerIndex].classList.remove("active");
+    this.bannerIndex = (this.bannerIndex + 1) % this.ui.bannerImages.length;
+    this.ui.bannerImages[this.bannerIndex].classList.add("active");
+  },
+
+  /* ================================
+     6. IMAGE LAZY LOAD
+     ================================ */
+  lazyLoadImages() {
+    const lazyImages = document.querySelectorAll("img.lazy");
+    const viewportHeight = window.innerHeight;
+
+    lazyImages.forEach(img => {
+      const rect = img.getBoundingClientRect();
+      if (rect.top < viewportHeight + 200) {
+        img.src = img.dataset.src;
+        img.classList.remove("lazy");
+      }
+    });
+  },
+
+  /* ================================
+     7. TOAST MESSAGES
+     ================================ */
+  showToast(msg) {
+    let toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.classList.add("show"), 10);
+    setTimeout(() => {
+      toast.classList.remove("show");
+      toast.addEventListener("transitionend", () => toast.remove());
+    }, 2500);
+  },
+
+  /* ================================
+     8. TOUCH SWIPE (for sidebar/cart)
+     ================================ */
+  handleSwipe() {
+    let startX = 0;
+    document.addEventListener("touchstart", (e) => (startX = e.touches[0].clientX));
+    document.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].clientX - startX;
+      if (diff > 100) this.ui.sidebar?.classList.add("open");
+      if (diff < -100) this.ui.sidebar?.classList.remove("open");
+    });
+  }
+};
+
+/* ================================
+   9. INITIALIZE APP
+   ================================ */
+document.addEventListener("DOMContentLoaded", () => App.init());
+
+    (function(){
+      // Sample lightweight product catalog — replace with fetch('/assets/data/products.json') in production
+      const PRODUCTS = [
+        {id:'p001',name:'Unga (2kg)',price:250,cat:'dry',stock:20,img:'https://via.placeholder.com/400x400?text=Unga+2kg'},
+        {id:'p002',name:'White Sugar (1kg)',price:160,cat:'sugar',stock:30,img:'https://via.placeholder.com/400x400?text=Sugar+1kg'},
+        {id:'p003',name:'Cooking Oil (750ml)',price:220,cat:'oil',stock:15,img:'https://via.placeholder.com/400x400?text=Oil+750ml'},
+        {id:'p004',name:'Fresh Milk (1L)',price:140,cat:'dairy',stock:10,img:'https://via.placeholder.com/400x400?text=Milk+1L'},
+        {id:'p005',name:'Soda Bottle (500ml)',price:90,cat:'beverages',stock:40,img:'https://via.placeholder.com/400x400?text=Soda+500ml'},
+        {id:'p006',name:'Rice (2kg)',price:460,cat:'dry',stock:12,img:'https://via.placeholder.com/400x400?text=Rice+2kg'}
+      ];
+
+      // Elements
+      const productsEl = document.getElementById('products');
+      const cartCountEl = document.getElementById('cart-count');
+      const cartBar = document.getElementById('cartBar');
+      const cartItemsText = document.getElementById('cartItemsText');
+      const cartTotalEl = document.getElementById('cartTotal');
+      const openCartBtn = document.getElementById('open-cart');
+      const openCartDrawerBtn = document.getElementById('openCartDrawer');
+      const quickWhatsAppBtn = document.getElementById('quickWhatsApp');
+      const offcanvas = document.getElementById('offcanvas');
+      const offOverlay = document.getElementById('offOverlay');
+      const closePanel = document.getElementById('closePanel');
+      const tabCart = document.getElementById('tabCart');
+      const tabFilter = document.getElementById('tabFilter');
+      const panelCart = document.getElementById('panelCart');
+      const panelFilter = document.getElementById('panelFilter');
+      const panelCartItems = document.getElementById('panelCartItems');
+      const panelTotal = document.getElementById('panelTotal');
+      const panelWhatsApp = document.getElementById('panelWhatsApp');
+      const panelMpesa = document.getElementById('panelMpesa');
+      const panelNotes = document.getElementById('panelNotes');
+      const promoList = document.getElementById('promoList');
+      const categoriesBtns = document.querySelectorAll('.cat');
+
+      let CART = JSON.parse(localStorage.getItem('f_cart')||'{}');
+
+      // Render products grid
+      function renderProducts(filter='all', sort=null){
+        productsEl.innerHTML = '';
+        let list = PRODUCTS.slice();
+        if(filter !== 'all') list = list.filter(p=>p.cat===filter);
+        if(sort==='low') list.sort((a,b)=>a.price-b.price);
+        if(sort==='high') list.sort((a,b)=>b.price-a.price);
+
+        for(const p of list){
+          const art = document.createElement('article');
+          art.className = 'product';
+          art.dataset.id = p.id;
+          art.dataset.cat = p.cat;
+          art.innerHTML = `
+            <div class="img"><img loading="lazy" alt="${escapeHtml(p.name)}" src="${p.img}" width="400" height="400"></div>
+            <div class="pmeta"><h4>${escapeHtml(p.name)}</h4><div class="price">KES ${formatNumber(p.price)}</div></div>
+            <div class="stock">Stock: ${p.stock}</div>
+            <div class="controls">
+              <div class="qty" role="group" aria-label="Quantity for ${escapeHtml(p.name)}">
+                <button class="qty-decrease" aria-label="Decrease">−</button>
+                <input class="qty-input" type="number" min="1" value="1" aria-label="Quantity">
+                <button class="qty-increase" aria-label="Increase">+</button>
+              </div>
+              <button class="add" data-id="${p.id}" aria-label="Add ${escapeHtml(p.name)} to cart">Add</button>
+            </div>
+          `;
+          productsEl.appendChild(art);
+        }
+        attachProductHandlers();
+      }
+
+      // Attach events to product controls
+      function attachProductHandlers(){
+        productsEl.querySelectorAll('.qty-decrease').forEach(btn=>{
+          btn.onclick = ()=>{ const input=btn.nextElementSibling; input.value=Math.max(1,parseInt(input.value||1)-1) };
+        });
+        productsEl.querySelectorAll('.qty-increase').forEach(btn=>{
+          btn.onclick = ()=>{ const input=btn.previousElementSibling; input.value=Math.min(999,parseInt(input.value||1)+1) };
+        });
+        productsEl.querySelectorAll('.add').forEach(btn=>{
+          btn.onclick = (e)=>{
+            const id = btn.dataset.id;
+            const input = btn.parentElement.querySelector('.qty-input');
+            const qty = Math.max(1,Math.min(999,parseInt(input.value||1)));
+            addToCart(id,qty);
+            // small visual feedback
+            btn.textContent = '✓ Added'; setTimeout(()=>btn.textContent='Add',900);
+          };
+        });
+      }
+
+      // Cart helpers
+      function addToCart(id, qty=1){
+        const p = PRODUCTS.find(x=>x.id===id); if(!p) return;
+        CART[id] = Math.min((CART[id]||0)+qty, p.stock);
+        saveCart(); renderCartUI();
+      }
+      function removeFromCart(id){
+        delete CART[id]; saveCart(); renderCartUI();
+      }
+      function clearCart(){ CART={}; saveCart(); renderCartUI(); }
+      function saveCart(){ localStorage.setItem('f_cart', JSON.stringify(CART)) }
+
+      // Render cart UI (bar + panel)
+      function renderCartUI(){
+        const items = Object.keys(CART);
+        const totalItems = items.reduce((s,k)=>s + (CART[k]||0),0);
+        const totalCost = items.reduce((s,k)=> s + (CART[k]||0) * (PRODUCTS.find(x=>x.id===k).price), 0);
+        cartCountEl.textContent = totalItems;
+        cartItemsText.textContent = totalItems+' item'+(totalItems===1?'':'s');
+        cartTotalEl.textContent = 'KES '+formatNumber(totalCost);
+        panelTotal.textContent = 'KES '+formatNumber(totalCost);
+
+        // show or hide bar
+        cartBar.hidden = totalItems===0;
+
+        // render panel cart items
+        panelCartItems.innerHTML = '';
+        if(items.length===0){
+          panelCartItems.innerHTML = '<div style="color:var(--muted)">Your cart is empty.</div>';
+        } else {
+          for(const id of items){
+            const p = PRODUCTS.find(x=>x.id===id);
+            const qty = CART[id];
+            const row = document.createElement('div');
+            row.style.display='flex';row.style.justifyContent='space-between';row.style.alignItems='center';
+            row.style.gap='8px';row.style.padding='8px';row.style.borderRadius='8px';row.style.background='linear-gradient(180deg,rgba(0,0,0,0.02),transparent)';
+            row.innerHTML = `<div><strong>${escapeHtml(p.name)}</strong><div style="color:var(--muted);font-size:13px">KES ${formatNumber(p.price)} × ${qty}</div></div>
+                             <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+                               <button data-id="${id}" class="panel-remove" style="background:#ffecec;border:1px solid rgba(217,27,27,0.08);padding:6px;border-radius:8px;font-weight:700">Remove</button>
+                             </div>`;
+            panelCartItems.appendChild(row);
+          }
+          // remove handlers
+          panelCartItems.querySelectorAll('.panel-remove').forEach(b=>b.onclick=(e)=>removeFromCart(e.currentTarget.dataset.id));
+        }
+      }
+
+      // Utilities
+      function formatNumber(n){ return new Intl.NumberFormat('en-KE').format(n) }
+      function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m] }) }
+
+      // Drawer open/close
+      function openPanel(initialTab='cart'){
+        offcanvas.style.display='block';
+        offcanvas.setAttribute('aria-hidden','false');
+        panelCart.hidden = initialTab !== 'cart';
+        panelFilter.hidden = initialTab !== 'filter';
+        tabCart.ariaPressed = initialTab === 'cart';
+        tabFilter.ariaPressed = initialTab === 'filter';
+        // set visible panels
+        panelCart.style.display = initialTab === 'cart' ? 'block' : 'none';
+        panelFilter.style.display = initialTab === 'filter' ? 'block' : 'none';
+        // focus trap can be added for production
+      }
+      function closePanelFn(){
+        offcanvas.style.display='none';
+        offcanvas.setAttribute('aria-hidden','true');
+      }
+
+      // WhatsApp order builder
+      function buildWhatsAppMessage(){
+        const items = Object.keys(CART).map(id=>{
+          const p = PRODUCTS.find(x=>x.id===id);
+          return `${p.name} x ${CART[id]} = KES ${p.price * CART[id]}`;
+        }).join('\n');
+        const total = Object.keys(CART).reduce((s,id)=> s + PRODUCTS.find(x=>x.id===id).price * CART[id], 0);
+        const notes = panelNotes.value || '';
+        return encodeURIComponent(`Fauna Mini Supermarket - New order\n\nItems:\n${items}\n\nTotal: KES ${total}\n\nDetails:\n${notes}\n\nReceived via mobile site`);
+      }
+
+      // Send to WhatsApp
+      function sendWhatsApp(){
+        if(Object.keys(CART).length===0){ alert('Cart is empty'); return; }
+        const phone = '254732973396'; // replace
+        const msg = buildWhatsAppMessage();
+        const url = `https://wa.me/${phone}?text=${msg}`;
+        window.open(url,'_blank');
+      }
+
+      // M-PESA pay info
+      function mpesaAction(){
+        if(Object.keys(CART).length===0){ alert('Cart is empty'); return; }
+        const total = Object.keys(CART).reduce((s,id)=> s + PRODUCTS.find(x=>x.id===id).price * CART[id], 0);
+        alert('Pay using Paybill 123456. After payment send the M-PESA confirmation (till/transaction code) via WhatsApp to 07xxxxxxx or fill the confirmation form.\n\nTotal: KES '+total);
+        window.open('https://forms.gle/your-confirmation-form','_blank');
+      }
+
+      // Category filtering via top categories strip
+      categoriesBtns.forEach(btn=>{
+        btn.onclick = ()=>{
+          categoriesBtns.forEach(b=>b.setAttribute('aria-pressed','false'));
+          btn.setAttribute('aria-pressed','true');
+          const cat = btn.dataset.cat || 'all';
+          renderProducts(cat);
+        };
+      });
+
+      // Panel tab toggles
+      tabCart.onclick = ()=>{ tabCart.setAttribute('aria-pressed','true'); tabFilter.setAttribute('aria-pressed','false'); panelCart.hidden=false; panelFilter.hidden=true; }
+      tabFilter.onclick = ()=>{ tabCart.setAttribute('aria-pressed','false'); tabFilter.setAttribute('aria-pressed','true'); panelCart.hidden=true; panelFilter.hidden=false; }
+
+      // Offcanvas events
+      openCartBtn.onclick = ()=> openPanel('cart');
+      openCartDrawerBtn.onclick = ()=> openPanel('cart');
+      document.getElementById('open-filter').onclick = ()=> openPanel('filter');
+      offOverlay.onclick = closePanelFn;
+      closePanel.onclick = closePanelFn;
+
+      // Quick cart & whatsapp
+      quickWhatsAppBtn.onclick = sendWhatsApp;
+      panelWhatsApp.onclick = sendWhatsApp;
+      panelMpesa.onclick = mpesaAction;
+
+      // Sort & clear
+      document.getElementById('sortPriceLow').onclick = ()=>renderProducts(document.querySelector('.cat[aria-pressed="true"]')?.dataset?.cat || 'all','low');
+      document.getElementById('sortPriceHigh').onclick = ()=>renderProducts(document.querySelector('.cat[aria-pressed="true"]')?.dataset?.cat || 'all','high');
+      document.getElementById('clearCart').onclick = ()=>{ if(confirm('Clear cart?')) clearCart(); };
+
+      // Promo simple drag hint (no heavy slider)
+      promoList.addEventListener('touchstart', ()=> { /* mobile friendly scroll; keyboard accessible */ });
+
+      // Init
+      renderProducts();
+      renderCartUI();
+
+      // Expose some functions for debugging (optional)
+      window._fauna = { addToCart, removeFromCart, renderCartUI, PRODUCTS, CART };
+
+      // Accessibility: close panel on Escape
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ closePanelFn(); } });
+
+      // Lazy load: ensure images are small in source; using placeholder in demo for speed
+    })();
+  </script>
+
+</body>
+</html>
